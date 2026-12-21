@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
@@ -49,6 +50,18 @@ def create_app() -> FastAPI:
 
     dist_dir = settings.frontend_dist_dir
     if dist_dir.exists():
+        index_html = dist_dir / "index.html"
+
+        @app.get("/", include_in_schema=False)
+        async def serve_spa_index():
+            return FileResponse(
+                index_html,
+                headers={
+                    "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+                    "Pragma": "no-cache",
+                },
+            )
+
         app.mount("/", StaticFiles(directory=str(dist_dir), html=True), name="frontend")
 
     return app
