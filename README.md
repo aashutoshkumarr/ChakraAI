@@ -22,6 +22,14 @@
 
 ---
 
+## Project Description
+
+**Chakra AI** is a full-stack, real-time **AI Voice Interviewer and Collaborative Video Platform** built to replicate the responsiveness and depth of modern agentic technical interviews (inspired by HackerRank Chakra AI and GPT Advanced Voice). Instead of a slow turn-based text box, Chakra AI listens continuously through an `AudioWorklet` voice pipeline, understands full conversational context alongside the candidate's **Resume and Job Description**, evaluates live **Code & SQL** submissions inside the interview room, allows natural **mid-sentence interruptions (barge-in)**, and generates **transparent, math-grounded evaluation scorecards** backed by exact answer evidence.
+
+Beyond 1-on-1 AI mock and live interviews, the platform includes a **250+ seat WebRTC Video Meeting Room** with paginated participant grids, shared notes, live polls, captions, camera & 720p screen recording, and scheduled interview/meeting alarms—all backed by an async **FastAPI + WebSocket** backend and an **Arctic-themed React + TypeScript** studio that works immediately out of the box or with OpenAI / Gemini APIs.
+
+---
+
 ## Why Chakra AI?
 
 Most interview tools bolt speech-to-text onto a slow request/response chatbot. **Chakra AI** is engineered as a **modular, event-driven, voice-first real-time system** where audio capture, turn interruption, server-authoritative state transitions, AI reasoning, code review, and transcript-grounded evaluation operate as cleanly decoupled subsystems:
