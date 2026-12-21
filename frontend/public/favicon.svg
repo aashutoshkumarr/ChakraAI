@@ -1,0 +1,14 @@
+<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100" height="100" rx="22" fill="#142B52"/>
+  <defs>
+    <linearGradient id="chakraFav" x1="50" y1="10" x2="50" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67E8F9"/>
+      <stop offset="50%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
+    </linearGradient>
+  </defs>
+  <path d="M 16 25 Q 38 50 16 75" stroke="url(#chakraFav)" stroke-width="10" stroke-linecap="butt"/>
+  <path d="M 33 14 Q 50 50 33 86" stroke="url(#chakraFav)" stroke-width="10" stroke-linecap="butt"/>
+  <path d="M 67 14 Q 50 50 67 86" stroke="url(#chakraFav)" stroke-width="10" stroke-linecap="butt"/>
+  <path d="M 84 25 Q 62 50 84 75" stroke="url(#chakraFav)" stroke-width="10" stroke-linecap="butt"/>
+</svg>

@@ -1,0 +1,14 @@
+{
+  "name": "chakra-voice-chat",
+  "version": "1.0.0",
+  "description": "High-sensitivity voice chat application inspired by HackerRank Chakra AI with custom Web Audio VAD, barge-in interruption, live visualizer, and multi-mode conversational AI.",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

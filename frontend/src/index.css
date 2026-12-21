@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* Arctic Blue / Editorial Chakra Light */
+  --bg-main: #F5F8FF;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #EDF2FD;
+  --primary: #245BDB;
+  --primary-hover: #1D4ED8;
+  --primary-soft: #EEF4FF;
+  --secondary: #142B52;
+  --accent: #60A5FA;
+  --border-soft: #E4EAF4;
+  --success: #16A34A;
+  --success-soft: #DCFCE7;
+  --text-main: #334155;
+  --text-muted: #64748B;
+}
+
+:root[data-palette='teal'] {
+  --bg-main: #F3FAFA;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #E6F4F4;
+  --primary: #0D9488;
+  --primary-hover: #0F766E;
+  --primary-soft: #CCFBF1;
+  --secondary: #134E4A;
+  --accent: #2DD4BF;
+  --border-soft: #D7ECEC;
+  --success: #16A34A;
+  --success-soft: #DCFCE7;
+  --text-main: #334155;
+  --text-muted: #64748B;
+}
+
+:root[data-palette='violet'] {
+  --bg-main: #F7F5FF;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #EFEAFF;
+  --primary: #6D28D9;
+  --primary-hover: #5B21B6;
+  --primary-soft: #EDE9FE;
+  --secondary: #2E1065;
+  --accent: #A78BFA;
+  --border-soft: #E5DDF8;
+  --success: #16A34A;
+  --success-soft: #DCFCE7;
+  --text-main: #334155;
+  --text-muted: #64748B;
+}
+
+:root[data-palette='corporate'] {
+  --bg-main: #F4F6F9;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #E9EEF5;
+  --primary: #1E40AF;
+  --primary-hover: #1E3A8A;
+  --primary-soft: #DBEAFE;
+  --secondary: #0F172A;
+  --accent: #3B82F6;
+  --border-soft: #DCE3EE;
+  --success: #16A34A;
+  --success-soft: #DCFCE7;
+  --text-main: #334155;
+  --text-muted: #64748B;
+}
+
+.dark {
+  --bg-main: #091122;
+  --bg-card: #0F1A31;
+  --bg-subtle: #152442;
+  --primary: #3B82F6;
+  --primary-hover: #60A5FA;
+  --primary-soft: rgba(59, 130, 246, 0.16);
+  --secondary: #F8FAFC;
+  --accent: #60A5FA;
+  --border-soft: #1E3054;
+  --success: #22C55E;
+  --success-soft: rgba(34, 197, 94, 0.16);
+  --text-main: #CBD5E1;
+  --text-muted: #94A3B8;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+  }
+}
+
+.font-editorial {
+  font-family: 'Source Serif 4', Georgia, Cambria, 'Times New Roman', serif;
+}
+
+.chakra-card-dots {
+  background-image: radial-gradient(rgba(103, 232, 249, 0.38) 1.25px, transparent 1.25px);
+  background-size: 13px 13px;
+  mask-image: radial-gradient(circle at 50% 8%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.38) 46%, transparent 80%);
+}
+
+@keyframes wavePulse {
+  0%, 100% { transform: scaleY(0.32); }
+  50% { transform: scaleY(1); }
+}
+
+.wave-bar {
+  animation: wavePulse 1.25s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes auraDrift {
+  0%, 100% { transform: translate3d(0px, 0px, 0px) scale(1); }
+  50% { transform: translate3d(18px, -14px, 0px) scale(1.06); }
+}
+
+@keyframes auraDriftReverse {
+  0%, 100% { transform: translate3d(0px, 0px, 0px) scale(1); }
+  50% { transform: translate3d(-16px, 12px, 0px) scale(1.05); }
+}
+
+.chakra-aura-drift {
+  animation: auraDrift 14s ease-in-out infinite;
+}
+
+.chakra-aura-drift-reverse {
+  animation: auraDriftReverse 18s ease-in-out infinite;
+}
+
+.float-slow {
+  animation: gentleFloat 6s ease-in-out infinite;
+}

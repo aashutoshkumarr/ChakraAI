@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chakra Voice AI — High-Sensitivity Voice Chat</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <h1 class="brand-title">Chakra Voice AI</h1>
+          <p class="brand-sub" id="personaSubtitle">Chakra Technical Interviewer</p>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="telemetry-pill" title="Live Voice Activity & Audio Telemetry">
+          <span class="telemetry-item">
+            <span class="telemetry-label">Noise</span>
+            <strong id="noiseFloorValue">-- dB</strong>
+          </span>
+          <span class="telemetry-sep" aria-hidden="true"></span>
+          <span class="telemetry-item">
+            <span class="telemetry-label">Trigger</span>
+            <strong id="triggerThresholdValue">-- dB</strong>
+          </span>
+          <span class="telemetry-sep" aria-hidden="true"></span>
+          <span class="telemetry-item">
+            <span class="telemetry-label">Latency</span>
+            <strong id="latencyValue">-- ms</strong>
+          </span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="recBadge" class="rec-badge" hidden aria-live="polite">
+          <span class="rec-dot" aria-hidden="true"></span>
+          <span id="recTimerLabel">REC 00:00</span>
+        </div>
+        <button id="themeToggleBtn" class="icon-btn" type="button" title="Toggle Dark/Light Theme" aria-label="Toggle Dark or Light Theme">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+        <button id="transcriptToggleBtn" class="pill-btn" type="button" aria-expanded="true" aria-controls="transcriptPanel">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>Transcript</span>
+          <span class="badge-count" id="messageCountBadge">0</span>
+        </button>
+        <button id="settingsBtn" class="pill-btn" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Settings</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Voice Stage -->
+      <section class="voice-stage" aria-label="Voice Interaction Stage">
+        <!-- Quick Mode Switcher -->
+        <div class="mode-strip" role="tablist" aria-label="Conversation Mode">
+          <button class="mode-chip active" data-persona="interviewer" role="tab" aria-selected="true" type="button">
+            Technical Interviewer
+          </button>
+          <button class="mode-chip" data-persona="behavioral" role="tab" aria-selected="false" type="button">
+            Behavioral Coach
+          </button>
+          <button class="mode-chip" data-persona="assistant" role="tab" aria-selected="false" type="button">
+            Voice Assistant
+          </button>
+        </div>
+
+        <!-- Status Badge -->
+        <div class="state-badge" id="stateBadge" data-state="idle" role="status" aria-live="polite">
+          <span class="state-pulse" aria-hidden="true"></span>
+          <span id="stateLabel">Ready to Talk</span>
+        </div>
+
+        <!-- Interview Video Stage (Orb + Live Camera PiP / Screen Share Preview) -->
+        <div class="stage-visual-row" id="stageVisualRow">
+          <div class="screen-preview-card" id="screenPreviewCard" hidden>
+            <div class="media-card-bar">
+              <span class="media-pill screen">SCREEN SHARED</span>
+              <button type="button" id="stopScreenInlineBtn" class="icon-btn sm" title="Stop Screen Share">Stop</button>
+            </div>
+            <video id="screenPreviewVideo" autoplay muted playsinline></video>
+          </div>
+
+          <!-- Orb Visualizer -->
+          <div class="orb-wrap">
+            <canvas id="orbCanvas" width="320" height="320" aria-label="Live Voice Visualizer"></canvas>
+          </div>
+
+          <div class="camera-preview-card" id="cameraPreviewCard" hidden>
+            <div class="media-card-bar">
+              <span class="media-pill cam">CAM LIVE</span>
+              <button type="button" id="stopCamInlineBtn" class="icon-btn sm" title="Turn Off Camera">✕</button>
+            </div>
+            <video id="cameraPreviewVideo" autoplay muted playsinline></video>
+          </div>
+        </div>
+
+        <!-- Live Sensitivity & dB Meter -->
+        <div class="meter-card">
+          <div class="meter-top">
+            <span class="meter-title">
+              Mic Signal <strong id="currentDbfs">-90 dB</strong>
+            </span>
+            <div class="sensitivity-presets" aria-label="Quick Sensitivity Presets">
+              <button type="button" class="preset-btn" data-sens="92">Ultra</button>
+              <button type="button" class="preset-btn active" data-sens="78">High</button>
+              <button type="button" class="preset-btn" data-sens="55">Balanced</button>
+              <button type="button" class="preset-btn" data-sens="30">Strict</button>
+              <button type="button" id="quickCalibrateBtn" class="preset-btn accent" title="Sample ambient room noise for 1.2s">Calibrate</button>
+            </div>
+          </div>
+          <div class="meter-track" aria-hidden="true">
+            <div class="meter-fill" id="meterFill"></div>
+            <div class="meter-marker floor" id="floorMarker" title="Adaptive Noise Floor"></div>
+            <div class="meter-marker trigger" id="triggerMarker" title="Speech Trigger Threshold"></div>
+          </div>
+        </div>
+
+        <!-- Live Floating Captions -->
+        <div class="caption-box" id="captionBox" aria-live="polite">
+          <p class="caption-placeholder" id="captionText">
+            Press <strong>Start Voice</strong> or <kbd>Space</kbd> to speak. Speak anytime during Chakra's reply to interrupt naturally.
+          </p>
+        </div>
+
+        <!-- Primary Controls Dock -->
+        <div class="controls-dock">
+          <button id="muteBtn" class="dock-btn secondary" type="button" disabled title="Mute / Unmute Mic (M)">
+            <svg id="micIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="23"></line>
+              <line x1="8" y1="23" x2="16" y2="23"></line>
+            </svg>
+            <span id="muteLabel">Mute</span>
+          </button>
+
+          <button id="sessionBtn" class="dock-btn primary" type="button">
+            <span class="btn-ring" aria-hidden="true"></span>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            </svg>
+            <span id="sessionBtnLabel">Start Voice</span>
+          </button>
+
+          <button id="interruptBtn" class="dock-btn danger" type="button" hidden title="Interrupt AI Speech (Esc)">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+            </svg>
+            <span>Interrupt</span>
+          </button>
+
+          <button id="pttToggleBtn" class="dock-btn secondary" type="button" title="Toggle Push-to-Talk vs Continuous Hands-Free">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"></path>
+              <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"></path>
+              <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"></path>
+              <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"></path>
+            </svg>
+            <span id="pttLabel">Hands-Free</span>
+          </button>
+
+          <button id="cameraBtn" class="dock-btn secondary" type="button" title="Toggle Candidate Camera">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M23 7l-7 5 7 5V7z"></path>
+              <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+            </svg>
+            <span id="cameraBtnLabel">Camera</span>
+          </button>
+
+          <button id="screenBtn" class="dock-btn secondary" type="button" title="Share Screen">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+              <line x1="8" y1="21" x2="16" y2="21"></line>
+              <line x1="12" y1="17" x2="12" y2="21"></line>
+            </svg>
+            <span id="screenBtnLabel">Screen</span>
+          </button>
+
+          <button id="recordBtn" class="dock-btn secondary" type="button" title="Record Interview (Camera, Screen & Audio)">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <circle cx="12" cy="12" r="4" fill="currentColor"></circle>
+            </svg>
+            <span id="recordBtnLabel">Record</span>
+          </button>
+        </div>
+
+        <!-- Text Fallback Composer -->
+        <form id="textForm" class="text-composer" autocomplete="off">
+          <input
+            id="textInput"
+            type="text"
+            placeholder="Or type a message / paste code snippet here..."
+            aria-label="Type a message"
+          />
+          <button type="submit" class="send-btn" title="Send Message">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </form>
+      </section>
+
+      <!-- Transcript & Recordings Drawer -->
+      <aside class="transcript-panel" id="transcriptPanel" aria-label="Conversation and Recordings">
+        <div class="panel-tabs" role="tablist">
+          <button type="button" class="panel-tab active" id="tabConversationBtn" role="tab" aria-selected="true">
+            Conversation
+          </button>
+          <button type="button" class="panel-tab" id="tabRecordingsBtn" role="tab" aria-selected="false">
+            Recordings <span class="badge-count" id="recordingCountBadge">0</span>
+          </button>
+        </div>
+
+        <div class="panel-header" id="transcriptHeaderBar">
+          <div>
+            <h2>Transcript</h2>
+            <p class="panel-sub" id="providerStatusLabel">Engine: Built-in Chakra AI</p>
+          </div>
+          <div class="panel-actions">
+            <button id="copyTranscriptBtn" class="icon-btn sm" type="button" title="Copy Transcript">Copy</button>
+            <button id="exportTranscriptBtn" class="icon-btn sm" type="button" title="Export Markdown">Export</button>
+            <button id="clearTranscriptBtn" class="icon-btn sm" type="button" title="Clear Session">Clear</button>
+          </div>
+        </div>
+        <div class="transcript-list" id="transcriptList">
+          <div class="empty-transcript">
+            <p>Your live voice conversation will appear here with timestamps and turn latencies.</p>
+          </div>
+        </div>
+
+        <div class="recordings-list" id="recordingsList" hidden>
+          <div class="empty-transcript">
+            <p>Click <strong>Record</strong> to capture your camera, shared screen, and interview audio as a downloadable video.</p>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
+    <form method="dialog" class="dialog-shell" id="settingsForm">
+      <div class="dialog-header">
+        <div>
+          <h2 id="settingsTitle">Audio Sensitivity &amp; AI Settings</h2>
+          <p>Tune Voice Activity Detection (VAD), microphone preamp, and AI model connection.</p>
+        </div>
+        <button type="button" id="closeSettingsBtn" class="icon-btn" aria-label="Close settings">✕</button>
+      </div>
+
+      <div class="dialog-body">
+        <!-- Section 1: Audio & Sensitivity -->
+        <section class="settings-group">
+          <h3>Voice Sensitivity &amp; DSP</h3>
+
+          <div class="field-row">
+            <label class="field">
+              <span>Microphone Input</span>
+              <select id="micSelect">
+                <option value="default">Default System Microphone</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Camera Input</span>
+              <select id="cameraSelect">
+                <option value="default">Default System Camera</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="field-row">
+            <label class="field">
+              <div class="field-head">
+                <span>VAD Sensitivity</span>
+                <strong id="sensReadout">78%</strong>
+              </div>
+              <input id="sensitivityRange" type="range" min="0" max="100" step="1" value="78" />
+              <small>Higher values pick up softer whispers and trigger faster.</small>
+            </label>
+
+            <label class="field">
+              <div class="field-head">
+                <span>Mic Preamp Gain</span>
+                <strong id="gainReadout">1.4×</strong>
+              </div>
+              <input id="gainRange" type="range" min="0.5" max="3.0" step="0.1" value="1.4" />
+              <small>Boosts quiet headset or laptop microphones before VAD.</small>
+            </label>
+          </div>
+
+          <label class="field">
+            <div class="field-head">
+              <span>End-of-Turn Silence Hangover</span>
+              <strong id="silenceReadout">850 ms</strong>
+            </div>
+            <input id="silenceRange" type="range" min="400" max="2000" step="50" value="850" />
+            <small>Lower = snappier replies; higher = allows longer thinking pauses.</small>
+          </label>
+
+          <div class="toggle-grid">
+            <label class="toggle-item">
+              <input id="bargeInToggle" type="checkbox" checked />
+              <span>Instant Barge-In (interrupt AI by speaking)</span>
+            </label>
+            <label class="toggle-item">
+              <input id="bandpassToggle" type="checkbox" checked />
+              <span>Voice Bandpass Filter (240–3600 Hz isolation)</span>
+            </label>
+            <label class="toggle-item">
+              <input id="echoToggle" type="checkbox" checked />
+              <span>Hardware Echo Cancellation</span>
+            </label>
+            <label class="toggle-item">
+              <input id="noiseSuppToggle" type="checkbox" checked />
+              <span>Browser Noise Suppression</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Section 2: AI Brain -->
+        <section class="settings-group">
+          <h3>AI Engine &amp; Persona</h3>
+
+          <div class="field-row">
+            <label class="field">
+              <span>AI Provider</span>
+              <select id="providerSelect">
+                <option value="built-in">Built-in Chakra Engine (Zero Setup)</option>
+                <option value="gemini">Google Gemini API</option>
+                <option value="openai">OpenAI / Groq / Compatible API</option>
+                <option value="ollama">Ollama (Local Server)</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Model Name</span>
+              <input id="modelInput" type="text" placeholder="e.g. gemini-2.5-flash or gpt-4o-mini" />
+            </label>
+          </div>
+
+          <div class="field-row" id="apiKeyRow">
+            <label class="field">
+              <span>API Key (stored only in your browser)</span>
+              <input id="apiKeyInput" type="password" placeholder="Paste Gemini or OpenAI-compatible key..." autocomplete="off" />
+            </label>
+
+            <label class="field" id="baseUrlField">
+              <span>API Base URL</span>
+              <input id="baseUrlInput" type="url" placeholder="https://api.openai.com/v1" />
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Custom System Prompt (optional override)</span>
+            <textarea id="customPromptInput" rows="2" placeholder="Leave blank to use the active persona prompt..."></textarea>
+          </label>
+        </section>
+
+        <!-- Section 3: Speech & Voice Output -->
+        <section class="settings-group">
+          <h3>Speech Recognition &amp; Voice Output</h3>
+
+          <div class="field-row">
+            <label class="field">
+              <span>Recognition Language</span>
+              <select id="langSelect">
+                <option value="en-US">English (US)</option>
+                <option value="en-IN">English (India)</option>
+                <option value="en-GB">English (UK)</option>
+                <option value="es-ES">Spanish</option>
+                <option value="fr-FR">French</option>
+                <option value="de-DE">German</option>
+                <option value="ja-JP">Japanese</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>AI Voice (TTS)</span>
+              <select id="voiceSelect">
+                <option value="">Auto-select best natural voice</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="field-row">
+            <label class="field">
+              <div class="field-head">
+                <span>Speaking Rate</span>
+                <strong id="rateReadout">1.05×</strong>
+              </div>
+              <input id="rateRange" type="range" min="0.75" max="1.5" step="0.05" value="1.05" />
+            </label>
+
+            <label class="field">
+              <div class="field-head">
+                <span>Voice Pitch</span>
+                <strong id="pitchReadout">1.00</strong>
+              </div>
+              <input id="pitchRange" type="range" min="0.8" max="1.2" step="0.05" value="1.0" />
+            </label>
+          </div>
+
+          <label class="toggle-item">
+            <input id="ttsMuteToggle" type="checkbox" />
+            <span>Mute AI Voice Output (live captions &amp; transcript only)</span>
+          </label>
+        </section>
+      </div>
+
+      <div class="dialog-footer">
+        <button type="button" id="calibrateDialogBtn" class="pill-btn">Calibrate Room Noise</button>
+        <button type="submit" id="saveSettingsBtn" class="pill-btn primary">Done</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Toast notifications -->
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
