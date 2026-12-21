@@ -28,11 +28,25 @@ def create_app() -> FastAPI:
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://127.0.0.1:5173", "http://localhost:5173", "http://127.0.0.1:8000"],
-        allow_credentials=True,
+        allow_origins=[
+            "http://127.0.0.1:5173",
+            "http://localhost:5173",
+            "http://127.0.0.1:8000",
+            "http://localhost:8000",
+        ],
+        allow_origin_regex=r"^https?://.+$",
+        allow_credentials=False,
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    @app.middleware("http")
+    async def static_assets_cors_headers(request, call_next):
+        response = await call_next(request)
+        path = request.url.path
+        if path.startswith("/assets/") or path in {"/favicon.svg", "/vad-processor.js"}:
+            response.headers.setdefault("Access-Control-Allow-Origin", "*")
+        return response
 
     app.include_router(health.router)
     app.include_router(auth.router)
@@ -52,15 +66,16 @@ def create_app() -> FastAPI:
     if dist_dir.exists():
         index_html = dist_dir / "index.html"
 
-        @app.get("/", include_in_schema=False)
-        async def serve_spa_index():
-            return FileResponse(
-                index_html,
-                headers={
-                    "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
-                    "Pragma": "no-cache",
-                },
-            )
+        if index_html.exists():
+            @app.get("/", include_in_schema=False)
+            async def serve_spa_index():
+                return FileResponse(
+                    index_html,
+                    headers={
+                        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+                        "Pragma": "no-cache",
+                    },
+                )
 
         app.mount("/", StaticFiles(directory=str(dist_dir), html=True), name="frontend")
 
