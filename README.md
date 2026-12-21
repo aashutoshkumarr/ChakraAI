@@ -24,23 +24,80 @@
 
 ## Project Description
 
-**Chakra AI** is a full-stack, real-time **AI Voice Interviewer and Collaborative Video Platform** built to replicate the responsiveness and depth of modern agentic technical interviews (inspired by HackerRank Chakra AI and GPT Advanced Voice). Instead of a slow turn-based text box, Chakra AI listens continuously through an `AudioWorklet` voice pipeline, understands full conversational context alongside the candidate's **Resume and Job Description**, evaluates live **Code & SQL** submissions inside the interview room, allows natural **mid-sentence interruptions (barge-in)**, and generates **transparent, math-grounded evaluation scorecards** backed by exact answer evidence.
+**Chakra AI** is a full-stack, real-time **AI Voice Interviewer and Collaborative Video Platform** built to bridge the gap between rigid multiple-choice coding portals and real human-led technical conversations—modeled after **HackerRank Chakra AI** and **GPT Advanced Voice**.
 
-Beyond 1-on-1 AI mock and live interviews, the platform includes a **250+ seat WebRTC Video Meeting Room** with paginated participant grids, shared notes, live polls, captions, camera & 720p screen recording, and scheduled interview/meeting alarms—all backed by an async **FastAPI + WebSocket** backend and an **Arctic-themed React + TypeScript** studio that works immediately out of the box or with OpenAI / Gemini APIs.
+In a real engineering interview, candidates don't wait 5 seconds to click a *"Send"* button, speak into dead silence, or get graded by generic praise. **Chakra AI** re-imagines the entire interview lifecycle as a **continuous, event-driven voice loop**: it captures speech at the `AudioWorklet` DSP level with a `400 ms` pre-roll ring buffer so your first syllable is never cut off, maintains complete multi-turn memory across your **Resume**, **Job Description**, and **CodePad** submissions, yields immediately when you **interrupt mid-sentence (barge-in)**, and calculates an auditable **Question-by-Question Scorecard** grounded directly in the concepts, latency numbers, and trade-offs you actually spoke or wrote.
+
+Beyond 1-on-1 interviews, Chakra AI includes an integrated **250+ Seat WebRTC Video Meeting Room** with paginated participant grids, live transcription captions, polls, synchronized meeting notes, camera/720p screen recording, and scheduled browser/audio **Interview & Meeting Alarms**—powered by a modular **Python + FastAPI + WebSockets** backend and an **Arctic-themed React + TypeScript** studio that runs out of the box with zero mandatory external API keys.
+
+> [!TIP]
+> **Try it live right now:** Open **[chakra-ai-lp4z.onrender.com](https://chakra-ai-lp4z.onrender.com)**, click **Sign In → Quick Demo Account** (or **Continue as Guest**), run the **Pre-Flight Mic Check**, and experience real-time voice follow-ups, CodePad complexity review, and custom rubric scoring in under 60 seconds. *(Note: On Render's Free tier, the first cold wake-up request can take ~50s after inactivity.)*
+
+### Interactive Journey Walkthroughs
+
+<details>
+<summary><strong>1. Click to explore: Inside a Live Voice + CodePad Interview Turn</strong></summary>
+
+1. **Setup & Blueprint Selection:** Pick from **15 curated role blueprints** (AI Engineer, Full Stack Engineer, Forward Deployed Engineer, UI/UX Designer, Data Analyst, Engineering Manager, DevOps SRE, QA Automation, and more) in either **Mock Coaching Mode** (guided nudges) or **Live Assessment Mode** (strict rubric evaluation).
+2. **Pre-Flight Mic Check & Camera/Screen Opt-In:** Verify live microphone sensitivity (`RMS / dBFS`) before entering, then optionally turn on **Candidate Camera PiP**, **Screen Share**, and **720p30 Composite Recording** just like a real panel interview.
+3. **Continuous Listening & Instant Barge-In:** Speak naturally—[vad-processor.js](frontend/public/vad-processor.js) detects voice onset in `768`-sample frames and preserves the `400 ms` pre-roll audio. Want to pivot mid-explanation while Chakra is speaking? Just talk (or press `Esc`) and `InterruptionManager` immediately stops playback and bumps `playback_generation_id`.
+4. **Live Code & SQL Review (`CodePad`):** Switch to the `Code` tab inside the Voice Room, write Python, TypeScript/JS, SQL (`SELECT`, indexes, pagination), or System Design notes, and submit—Chakra critiques time/space complexity (`O(n^2)` -> `O(n)`), index coverage, and edge cases in plain conversational language.
+
+</details>
+
+<details>
+<summary><strong>2. Click to explore: Resume & JD Personalization + Embedded AI Interviewer</strong></summary>
+
+1. **Structured Document Parsing + Injection Scrubbing:** Upload `.pdf`, `.docx`, or `.txt` resumes alongside a target Job Description; [resume_parser.py](backend/app/intelligence/resume_parser.py) extracts projects, work experience, qualifications, certifications, and core stack while filtering prompt-injection payloads.
+2. **Matching vs. Missing/Unverified Skills:** [candidate_profiler.py](backend/app/intelligence/candidate_profiler.py) never assumes mastery just because a keyword appears—missing JD skills are automatically flagged as high-priority **Interview Probes** inside your Blueprint card.
+3. **AI Resume Update Advisor & Job Finder:** Analyze exact keyword gaps, get tailored bullet rewrite suggestions, and discover role matches directly in the Resume & JD workspace.
+4. **Embedded Resume & JD AI Interviewer:** Practice targeted questions drilled directly from each project, qualification, or certification right on the Resume & JD page before launching the full Voice Room.
+
+</details>
+
+<details>
+<summary><strong>3. Click to explore: 250+ Seat WebRTC Video Meeting Room & Alarms</strong></summary>
+
+1. **Instant Room Codes (`chk-xxx-xxx`):** Create or join rooms sized for `200–300` concurrent participants via [meeting_hub.py](backend/app/realtime/meeting_hub.py) and `/ws/meeting/{room_code}`.
+2. **Smooth Paginated Grids & Collaboration:** Peer WebRTC signaling (`webrtc.offer`, `webrtc.answer`, `webrtc.ice`), host mute/hand-raise controls, live captions, real-time polls, shared clean-text **AI Meeting Notes**, and a private **Ask Chakra** assistant.
+3. **Countdown Alarms:** Schedule upcoming mock interviews or team syncs with customizable lead times (`10s`, `1m`, `5m`, `15m`, or custom minutes) triggering Web Audio chimes and desktop notifications ([alarmService.ts](frontend/src/services/alarmService.ts)).
+
+</details>
 
 ---
 
 ## Why Chakra AI?
 
-Most interview tools bolt speech-to-text onto a slow request/response chatbot. **Chakra AI** is engineered as a **modular, event-driven, voice-first real-time system** where audio capture, turn interruption, server-authoritative state transitions, AI reasoning, code review, and transcript-grounded evaluation operate as cleanly decoupled subsystems:
+Traditional voice bots stitch slow HTTP chat APIs onto brittle browser speech recognition—clipping candidate words, ignoring interruptions, and inventing arbitrary scores. **Chakra AI** solves these failure modes from the audio layer up to the scoring engine.
 
-- **AudioWorklet Voice Activity Detection (`768`-sample frames):** Computes real-time RMS, peak, dBFS (`-90` to `0 dB`), zero-crossing rate (ZCR), and a `400 ms` pre-roll audio buffer inside a dedicated Web Audio thread ([vad-processor.js](frontend/public/vad-processor.js)) so speech onset is never clipped.
-- **Instant Barge-In Cancellation:** Interrupting the AI mid-sentence immediately stops audio playback, invalidates stale chunks via `playback_generation_id`, fires a server `CancellationToken` ([interruption.py](backend/app/voice/interruption.py)), and routes the candidate's new speech without stale audio bleed.
-- **15 Role Blueprints & Dual Interview Modes:** Switch between **Mock Coaching Mode** (adaptive nudges & hints) and **Live Assessment Mode** (strict rubric probing without hints) across AI/LLM, Full Stack, System Design, UI/UX, Analyst, Manager, SRE, QA, and Security tracks.
-- **Live Voice + CodePad + Video Recording Studio:** Write and submit Python, TypeScript/JS, SQL, or System Design pseudocode inside the Voice Room for complexity & query review, toggle **Candidate Camera PiP**, **Screen Share**, and **720p30 Composite Recording**.
-- **Vast Built-In Technical Knowledge + Pluggable LLMs:** Ships with an extensible LLM, RAG (BM25/RRF/reranking), LoRA/QLoRA, DPO/RLHF, KV-Cache/PagedAttention, distributed systems, and SQL knowledge engine ([domain_knowledge.py](backend/app/ai/domain_knowledge.py), [knowledge_base.py](backend/app/ai/knowledge_base.py)) that works out of the box—or connects transparently to OpenAI / Gemini when keys are configured.
-- **100% Transcript-Grounded Evaluation & Custom Rubrics:** Scores every candidate response mathematically against actual concepts, metrics, and depth—never simulated—with interactive criterion sliders and score recalculation ([evaluation_engine.py](backend/app/ai/evaluation_engine.py)).
-- **250+ Participant Video Meeting Room:** Built-in WebRTC signaling + WebSocket meeting hub ([meeting_hub.py](backend/app/realtime/meeting_hub.py)) supporting paginated participant grids (`200–300` seats), live captions, polls, shared notes, chat, and private *Ask Chakra* AI assistance.
+### Traditional AI Chatbots vs. Chakra AI
+
+| Dimension | Traditional Text / Wrapper Bots | Chakra AI Platform |
+| :--- | :--- | :--- |
+| **Voice Capture** | Basic `MediaRecorder` / Web Speech starts *after* speech onset—clipping first words | Dedicated `AudioWorklet` ([vad-processor.js](frontend/public/vad-processor.js)) processing `768`-sample frames with RMS, dBFS, ZCR & **`400 ms` pre-roll buffer** |
+| **Interruptions (Barge-In)** | Must wait until the entire TTS response finishes playing | **Instant barge-in** stops playback immediately and invalidates stale server chunks using `turn_id`, `playback_generation_id`, and `CancellationToken` |
+| **Interview State** | Client-side flags drift out of sync across tabs or reconnects | **Server-authoritative `InterviewStateMachine`** enforcing valid state transitions over WebSockets + `AsyncEventBus` |
+| **AI Depth & Continuity** | Generic stateless prompts that repeat questions or hallucinate praise | **8 decoupled engines** + deep built-in LLM, RAG (BM25/RRF/rerank), QLoRA/DPO, KV-Cache, Systems & SQL knowledge base—never repeating covered topics |
+| **Coding & SQL Evaluation** | Text chat ignores complexity, indexes, or queries | **Built-in CodePad** inside the Voice Room analyzes nested loops, algorithmic trade-offs, SQL `EXPLAIN ANALYZE` patterns, and architecture depth |
+| **Evaluation Reports** | Hardcoded / LLM-guessed `"85/100"` numbers detached from answers | **100% math-grounded scoring** derived strictly from recorded turns, detected concepts & metrics, plus **live custom rubric weight sliders** |
+| **External Keys Required?** | Completely broken without a paid OpenAI/Gemini key | **Zero-key fallback built in**—works immediately offline/free via deterministic domain engines, and seamlessly upgrades when OpenAI/Gemini keys are added |
+
+### Engineering & Experience Highlights
+
+- **Ultra-Sensitive AudioWorklet DSP (`frontend/public/vad-processor.js`):** Isolates audio frame math off the React main thread, transfers zero-copy `Float32Array` PCM frames, and exposes live `Sensitivity`, `Mic Gain`, and `Silence Timeout` tuning in Settings so quiet microphones and noisy rooms are handled cleanly.
+- **Pluggable Multi-Provider LLM Engine ([llm.py](backend/app/ai/llm.py)):** Routes between OpenAI (`gpt-4o-mini`), Gemini (`gemini-2.5-flash`), or the built-in domain encyclopedia & question generator (`auto` mode) with strict plain-text sanitization (`clean_plain_text`) so voice captions never read raw markdown symbols (`**`, `###`, backticks) aloud.
+- **Custom Rubrics Just Like Official Chakra AI ([EvaluationCriteriaBuilder.tsx](frontend/src/components/EvaluationCriteriaBuilder.tsx)):** Choose presets (*Official Balanced*, *AI / LLM Rubric*, *Architecture & SRE*, *Ownership & Behavioral*), toggle dimensions, adjust normalized weights, or add brand-new custom keyword criteria and click **Apply & Recalculate** directly on any finished report.
+- **Production-Ready Observability & Persistence:** Async SQLAlchemy across **11 normalized tables** (`aiosqlite` locally, `postgresql+asyncpg` + `pgvector` in Docker Compose), Prometheus metrics (`GET /metrics`) tracking TTFT, interruption delay, and provider latency, plus GitHub Actions CI & Render Blueprint deployment.
+
+<details>
+<summary><strong>Click to view keyboard shortcuts & real-time telemetry inside the Voice Room</strong></summary>
+
+- **`M`** — Instant Microphone Mute / Unmute toggle during active sessions
+- **`Esc`** — Immediate manual AI Barge-In / Interrupt while Chakra AI is speaking
+- **`Send` / `Enter`** — Submit fallback text reasoning or live Chat questions alongside voice
+- **Live Top HUD Metrics** — Real-time authoritative state badge (`LISTENING`, `PROCESSING`, `AI_SPEAKING`, `INTERRUPTED`, `PAUSED`), turn response latency (`ms`), elapsed timer, and active Resume/JD focus tags
+
+</details>
 
 ---
 
